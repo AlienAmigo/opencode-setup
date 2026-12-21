@@ -1,0 +1,19 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "servers": {
+      "jira": {
+        "type": "local",
+        "command": ["uvx", "mcp-atlassian"],
+        "environment": {
+          "JIRA_URL": "https://jira.polyplastic.ru",
+          "JIRA_PERSONAL_TOKEN": "{env:JIRA_PERSONAL_TOKEN}"
+        }
+      },
+      "gitlab": {
+        "type": "remote",
+        "url": "https://gitlab.polyplastic.ru/api/v4/mcp"
+      }
+    }
+  }
+}
