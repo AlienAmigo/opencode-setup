@@ -16,14 +16,17 @@
 ```text
 opencode-setup/
 ├── README.md                       # эта инструкция
+├── AGENTS.md                       # правила работы с репозиторием (для агентов и людей)
 ├── setup.sh                        # автоматическая настройка (идемпотентная, с бэкапами)
 ├── opencode.json                   # шаблон глобального конфига (Jira + GitLab MCP)
 ├── agents/
 │   ├── lead.md                     # основной агент: Kimi K2.8 Preview + цикл авто-ревью
 │   └── reviewer.md                 # субагент: Kimi K3.1 Pro #high, read-only
-└── project-agents/
-    ├── pricingback/AGENTS.md       # инструкции для бэкенда
-    └── pricingfront/AGENTS.md      # инструкции для фронтенда
+├── project-agents/
+│   ├── pricingback/AGENTS.md       # инструкции для бэкенда
+│   └── pricingfront/AGENTS.md      # инструкции для фронтенда
+└── docs/
+    └── roadmap.md                  # реестр задач на будущую разработку (R1–R6 + идеи)
 ```
 
 Секретов (токенов Jira, паролей, OAuth-сессий) в комплекте нет — Jira-токен вводится при запуске `setup.sh`, а GitLab подключается через OAuth в браузере.
