@@ -31,6 +31,10 @@ opencode-setup/
 
 Секретов (токенов Jira, паролей, OAuth-сессий) в комплекте нет — Jira-токен вводится при запуске `setup.sh`, а GitLab подключается через OAuth в браузере.
 
+## Правила коммитов и веток
+
+Коммиты — в стиле **Conventional Commits** (`feat:`, `fix(scope):`, `refactor:`, `docs:`, `test:`, `chore:`, `ci:`), subject на английском, описания — на русском. Ветки — `feat/<кратко>`, `fix/<кратко>`, `docs/<кратко>`. Подробности: [AGENTS.md](AGENTS.md).
+
 ---
 
 ## Вариант А: автоматическая настройка (рекомендуется)
@@ -164,12 +168,12 @@ mkdir -p ~/.config/opencode/agents
 cp agents/lead.md agents/reviewer.md ~/.config/opencode/agents/
 ```
 
-- **`lead.md`** — основной агент (`mode: primary`, `model: kimi-code-plan-global/kimi-for-coding`). Цикл: задача (в т.ч. из Jira) → код + тесты → проверки из `AGENTS.md` → обязательный вызов `reviewer` → исправление Critical/Major → повторное ревью (максимум 3 раунда). Перед `git commit` / `git push` спрашивает подтверждение.
+- **`lead.md`** — основной агент (`mode: primary`, `model: kimi-code-plan-global/kimi-for-coding#high` — K2.8 Preview, reasoning High по умолчанию). Цикл: задача (в т.ч. из Jira) → код + тесты → проверки из `AGENTS.md` → обязательный вызов `reviewer` → исправление Critical/Major → повторное ревью (максимум 3 раунда). Перед `git commit` / `git push` спрашивает подтверждение.
 - **`reviewer.md`** — субагент (`mode: subagent`, `model: kimi-code-plan-global/k3.1-pro#high`). Работает в дочерней сессии с чистым контекстом, не видит рассуждений автора. Права: `edit` запрещён, в `shell` разрешены только `git status/diff/log/show` и проверочные команды (`pytest`, `ruff`, `typecheck`, `eslint` и т.д.). Возвращает `Вердикт: APPROVED` или `CHANGES_REQUESTED` со списком замечаний `файл:строка`.
 
 **Как использовать:**
 - Переключение агента: **`Shift+Tab`** или **`Ctrl+X`**, затем **`A`** → выбрать `lead`.
-- В уже открытой сессии OpenCode V2 запоминает выбранную вручную модель — убедитесь, что у `lead` выбрана **Kimi K2.8 Preview**.
+- В уже открытой сессии OpenCode V2 запоминает выбранную вручную модель — убедитесь, что у `lead` выбрана **Kimi K2.8 Preview**. Ручной переключатель модели (`F2`) и уровня рассуждений (`Ctrl+T`) в рамках сессии по-прежнему важнее значения по умолчанию из `lead.md`.
 - Полезные клавиши: **`F2`** — переключение между недавними моделями, **`Ctrl+T`** — переключение уровня рассуждений (`None`/`Low`/`High`/`Max`).
 - Вернуться в обычный режим без авто-ревью: `Shift+Tab` → `build`.
 - Пример запроса: *«Возьми DEVTEAM-193 из Jira, исправь в pricingback и прогони ревью»*.

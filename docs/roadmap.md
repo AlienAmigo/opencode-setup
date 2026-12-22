@@ -1,68 +1,97 @@
 # Roadmap
 
-Задачи на будущую разработку. Формат: **R#** — фича, статус, принятые решения.
-Статусы: `idea` → `planned` → `in-progress` → `done`.
+Единый реестр будущих задач (инвариант 5). Формат: пронумерованные задачи **R#**,
+внутри — цель, критерии приёмки и подзадачи со статусами.
+Статусы подзадач: ⬜ не начато, 🔧 в работе, ✅ готово.
 
-## Ближайшие (решения приняты)
+## 1. R1 — Команда `/quota` (PlanUsage для Kimi)
 
-### R1. Команда `/quota` — PlanUsage для Kimi — `planned`
+**Цель:** команда `/quota` показывает 5h- и месячные квоты Kimi в Desktop и TUI.
+**Критерии приёмки:** команда работает без плагинов; цветовая подсветка при >80%;
+ключ читается из `~/.config/environment.d/92-kimi.conf`.
 
-- Источник данных: `GET https://api.kimi.ai/coding/v1/usages` (Bearer), поля
-  `usages.limit_5h`, `limit_month_total`, `limit_month_code` (`used_ratio`, `reset_time`).
+- ⬜ 1.1. Скрипт `scripts/kimi-quota.sh` (curl + jq) — источник данных
+  `GET https://api.kimi.ai/coding/v1/usages` (Bearer), поля `usages.limit_5h`,
+  `limit_month_total`, `limit_month_code` (`used_ratio`, `reset_time`).
   Этим endpoint пользуется официальный Kimi CLI.
-- Ключ `KIMI_CODE_API_KEY` создаётся в [Kimi Code Console](https://www.kimi.ai/code/console),
-  хранится по паттерну Jira: `~/.config/environment.d/92-kimi.conf` + `~/.profile`, права 600.
-  OAuth-токен провайдера `kimi-code-plan-global` OpenCode V2 хранит в SQLite и плагинам
-  не отдаёт — отдельный API Key обязателен.
-- Формат: глобальная команда `~/.config/opencode/commands/quota.md` +
-  `scripts/kimi-quota.sh` (curl + jq, цветовая подсветка при >80%).
-- Работает в Desktop и TUI сразу, без плагинов. Одновременно служит фолбэком для R3.
+- ⬜ 1.2. Команда `commands/quota.md` → `~/.config/opencode/commands/quota.md`.
+- ⬜ 1.3. Ключ `KIMI_CODE_API_KEY` (создаётся в
+  [Kimi Code Console](https://www.kimi.ai/code/console)) — установка по паттерну Jira:
+  `~/.config/environment.d/92-kimi.conf` + `~/.profile`, права 600.
+- ⬜ 1.4. Подключение в `setup.sh` (копирование скрипта и команды).
 
-### R2. Интеграция Пачки: `/review` → MR → личка ревьюверу — `planned`
+Решено: OAuth-токен провайдера `kimi-code-plan-global` OpenCode V2 хранит в SQLite
+и плагинам не отдаёт — отдельный API Key обязателен. Одновременно служит фолбэком для R3.
 
-- Адаптация артефактов из диалога <https://www.kimi.ai/share/1a29cc13-9d82-8541-8000-000023f2b90d>:
-  `scripts/send_review_pachca.sh` (поиск пользователя по email → отправка через Bot API,
-  токен `PACHCA_TOKEN`) + `.opencode/commands/review.md` с frontmatter `agent: lead`.
-- Отличия от исходника:
-  - каталог команд V2 — `.opencode/commands/` (множественное число);
-  - MR создаётся через **GitLab MCP** — `glab` не нужен, используется уже
-    подключённый сервер `https://gitlab.polyplastic.ru/api/v4/mcp`;
-  - установка **только локальная** (setup.sh кладёт файлы, в git проектов не коммитится).
-- Проекты: переменная `PACHCA_PROJECTS` в начале `setup.sh` (список пока не определён).
-- Токен: `~/.config/environment.d/93-pachca.conf` + `~/.profile`, права 600.
-- Бот создаётся один раз: Пачка → Интеграции → Боты, публичный, выданный `access_token`.
+## 2. R2 — Интеграция Пачки: `/review` → MR → личка ревьюверу
 
-### R3. GUI-плагин kimi-quota для Desktop — `planned` (после R1)
+**Цель:** команда `/review` создаёт MR через GitLab MCP и уведомляет ревьювера
+в личных сообщениях Пачки.
+**Критерии приёмки:** установка только локальная (setup.sh кладёт файлы, в git
+проектов не коммитится); `glab` не используется — работает уже подключённый сервер
+`https://gitlab.polyplastic.ru/api/v4/mcp`.
 
-- `plugins/kimi-quota/`: `plugin.toml` (`capabilities = ["network"]`, contract 1.22),
-  индикатор 5h-квоты в titlebar (`ui.canvas`, дуга по `used_ratio`) или слот `window.bottom`;
-  клик → детализация; автообновление раз в 5 минут.
-- API GUI-плагинов помечен **experimental** — может сломаться при обновлении Desktop;
-  команда `/quota` (R1) остаётся фолбэком.
+- ⬜ 2.1. `scripts/send_review_pachca.sh` — поиск пользователя по email → отправка
+  через Bot API (адаптация артефактов из диалога
+  <https://www.kimi.ai/share/1a29cc13-9d82-8541-8000-000023f2b90d>).
+- ⬜ 2.2. `commands/review.md` с frontmatter `agent: lead` → `.opencode/commands/`
+  (каталог команд V2 — множественное число).
+- ⬜ 2.3. Токен `PACHCA_TOKEN`: `~/.config/environment.d/93-pachca.conf` + `~/.profile`,
+  права 600. Бот создаётся один раз: Пачка → Интеграции → Боты, публичный,
+  выданный `access_token`.
+- ⬜ 2.4. Переменная `PACHCA_PROJECTS` в начале `setup.sh` (список пока не определён).
 
-## Среднесрочные (организация проекта)
+## 3. R3 — GUI-плагин kimi-quota для Desktop (после R1)
 
-### R4. Модульная структура — `idea`
+**Цель:** индикатор квоты в интерфейсе Desktop.
+**Критерии приёмки:** виден 5h-индикатор по `used_ratio`; клик → детализация;
+автообновление раз в 5 минут; при поломке API плагинов команда `/quota` (R1)
+остаётся фолбэком.
 
-- Переход от «памятки» к библиотеке: каждая фича = самодостаточный модуль,
-  `setup.sh` ставит выбранные: `./setup.sh --modules base,kimi-quota,pachca`.
-- Описание модульной структуры — в `docs/structure.md`.
+- ⬜ 3.1. `plugins/kimi-quota/plugin.toml` (`capabilities = ["network"]`, contract 1.22).
+- ⬜ 3.2. Индикатор в titlebar (`ui.canvas`, дуга по `used_ratio`) или слот `window.bottom`.
+- ⬜ 3.3. Клик → детализация; автообновление раз в 5 минут.
 
-### R5. Каталог библиотеки — `idea`
+Риск: API GUI-плагинов помечен **experimental** — может сломаться при обновлении
+Desktop.
 
-- `docs/library.md`: что есть в комплекте, что даёт каждый модуль, как поставить/убрать.
-- README превращается в краткий quick start со ссылками на каталог.
+## 4. R4 — Модульная структура
 
-### R6. Качество setup.sh — `idea`
+**Цель:** переход от «памятки» к библиотеке: каждая фича = самодостаточный модуль,
+`setup.sh` ставит выбранные.
+**Критерии приёмки:** `./setup.sh --modules base,kimi-quota,pachca` ставит выбранное.
 
-- `shellcheck`, `bash -n`, режим `--dry-run`, проверка на чистой Ubuntu (VM/контейнер).
-- Бэкапы всех перезаписываемых файлов: сейчас бэкап делается только для Desktop
-  Preferences и при невалидном JSON `opencode.json`; валидный `opencode.json`,
-  `90-jira.conf` и файлы агентов перезаписываются без бэкапа.
-- Неинтерактивный режим: при отсутствии токена setup.sh запрашивает его через
-  `read` и падает без ввода — нужен режим пропуска/отложенной настройки секретов.
+- ⬜ 4.1. Описание модульной модели — `docs/structure.md`.
+- ⬜ 4.2. Рефакторинг `setup.sh` под выбор модулей.
+- ⬜ 4.3. Вынос существующих компонентов в модули `base`, `kimi-quota`, `pachca`.
 
-## Долгий ящик
+## 5. R5 — Каталог библиотеки
+
+**Цель:** `docs/library.md` — что есть в комплекте, что даёт каждый модуль,
+как поставить/убрать.
+**Критерии приёмки:** README превращён в краткий quick start со ссылками на каталог.
+
+- ⬜ 5.1. Написать `docs/library.md`.
+- ⬜ 5.2. Сократить README до quick start (состав комплекта и установка).
+
+## 6. R6 — Качество setup.sh
+
+**Цель:** установщик проходит проверки на чистой системе и ничего не теряет.
+**Критерии приёмки:** `shellcheck` чисто; `--dry-run` работает; прогон на чистой
+Ubuntu (VM/контейнер); ни один перезаписываемый файл не теряется без бэкапа.
+
+- ⬜ 6.1. `shellcheck`, `bash -n`, режим `--dry-run`.
+- ⬜ 6.2. Проверка на чистой Ubuntu (VM/контейнер).
+- ⬜ 6.3. Бэкапы всех перезаписываемых файлов: сейчас без бэкапа перезаписываются
+  валидный `opencode.json`, `90-jira.conf` и файлы агентов (бэкап есть только для
+  Desktop Preferences и при невалидном JSON `opencode.json`).
+- ⬜ 6.4. Неинтерактивный режим: пропуск/отложенная настройка секретов (сейчас
+  setup.sh запрашивает токен через `read` и падает без ввода).
+
+## 7. Вне плана (долгий ящик)
+
+Идеи без решения о включении в план. Перед началом работ — переносить в секцию
+задач с целью и критериями приёмки.
 
 - Уведомления в Пачку о вердикте reviewer (APPROVED / CHANGES_REQUESTED) —
   потребуется server plugin и события сессии.
