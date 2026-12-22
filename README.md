@@ -119,7 +119,7 @@ opencode-setup/
 4. Если после авторизации браузер открыл `http://127.0.0.1:.../callback?...` и показал «не удаётся открыть страницу» — скопируйте **полный URL из адресной строки** и вставьте его в диалог входа OpenCode (он ждёт этот callback).
 5. Сбросить сохранённый вход: `opencode mcp logout gitlab`.
 
-**Запасной способ — Personal Access Token (если OAuth в Desktop не срабатывает):**
+**Запасной способ — Personal Access Token:**
 1. Создайте токен: `https://gitlab.polyplastic.ru/-/user_settings/personal_access_tokens` (скоуп `mcp` или `api`).
 2. Замените блок `gitlab` в `opencode.json` на:
    ```json
@@ -133,6 +133,11 @@ opencode-setup/
    }
    ```
 3. Сохраните токен в `~/.config/environment.d/91-gitlab.conf` (`GITLAB_PERSONAL_TOKEN=...`, права `600`, без `export`) и в `~/.profile` (`export GITLAB_PERSONAL_TOKEN=...`), затем перезайдите в сеанс GNOME.
+
+> ⚠️ Проверено на GitLab 19.2: MCP-эндпоинт `/api/v4/mcp` **не принимает Personal Access Token**
+> (ответ `404 Not Found` на `initialize` с валидным токеном скоупа `api`) — для MCP работает
+> только OAuth-токен со скоупом `mcp`. PAT пригоден для прямых вызовов GitLab REST API
+> (`/api/v4/*`) из скриптов, но не заменяет OAuth для MCP.
 
 ### Шаг 2. Токен `JIRA_PERSONAL_TOKEN`
 

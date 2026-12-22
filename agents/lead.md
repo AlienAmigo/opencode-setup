@@ -1,7 +1,7 @@
 ---
 description: Ведущий разработчик (K2.8 Preview) — реализует задачу, прогоняет проверки и автоматически отправляет изменения на ревью субагенту reviewer (K3.1 Pro)
 mode: primary
-model: kimi-code-plan-global/kimi-for-coding
+model: kimi-code-plan-global/kimi-for-coding#high
 permissions:
   - action: subagent
     resource: "reviewer"
